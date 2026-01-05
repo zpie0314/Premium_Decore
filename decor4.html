@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VELORA ATELIER | High Ceremony & Scent</title>
+    <meta name="description" content="A luxury atelier for bespoke soy candles and ceremonial décor.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Archivo:ital,wght@0,100;0,300;0,400;0,500;0,600;1,100&display=swap" rel="stylesheet">
+
+    <style>
+        /* =================================================================
+           1. VARIABLES
+           ================================================================= */
+        :root {
+            --bg-paper: #F2F0EB;
+            --bg-dark: #0A0A0A;
+            --text-ink: #050505;
+            --text-light: #F2F0EB;
+            --accent-gold: #C5A059;
+            --accent-rust: #8C4B31;
+
+            --font-display: 'Cinzel', serif;
+            --font-body: 'Archivo', sans-serif;
+            --gutter: 5vw;
+            --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            width: 100%;
+            overflow-x: hidden;
+            background: var(--bg-paper);
+        }
+
+        body {
+            margin: 0;
+            color: var(--text-ink);
+            font-family: var(--font-body);
+            overflow-y: scroll; /* Allow native scrollbar */
+            overflow-x: hidden;
+        }
+
+        /* VIRTUAL SCROLL WRAPPER */
+        #viewport {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .scroll-content {
+            width: 100%;
+            will-change: transform;
+            background-color: var(--bg-paper); /* Ensure opacity */
+        }
+
+        ::selection { background: var(--accent-rust); color: var(--bg-paper); }
+
+        /* =================================================================
+           2. TYPOGRAPHY
+           ================================================================= */
+        .h-hero {
+            font-family: var(--font-display);
+            font-size: clamp(4rem, 13vw, 15rem);
+            line-height: 0.8;
+            text-transform: uppercase;
+            letter-spacing: -0.04em;
+        }
+        .h-xl {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 8vw, 7rem);
+            line-height: 1;
+            text-transform: uppercase;
+        }
+        .h-lg {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 4rem);
+            line-height: 1.1;
+        }
+        .h-sub {
+            font-family: var(--font-body);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-weight: 600;
+        }
+        .p-lead {
+            font-size: clamp(1.1rem, 2vw, 1.4rem);
+            line-height: 1.5;
+            font-weight: 300;
+            max-width: 35ch;
+            color: #333;
+        }
+
+        /* =================================================================
+           3. UI & IMAGES
+           ================================================================= */
+        .noise {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            pointer-events: none; z-index: 900;
+        }
+
+        .cursor {
+            position: fixed; top: 0; left: 0; width: 20px; height: 20px;
+            background: var(--text-ink); border-radius: 50%;
+            pointer-events: none; z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background 0.3s;
+            mix-blend-mode: exclusion;
+        }
+        body.hover-active .cursor { width: 80px; height: 80px; background: #fff; }
+
+        .btn {
+            position: relative; display: inline-block; padding: 1.5rem 3rem;
+            border: 1px solid var(--text-ink); color: var(--text-ink);
+            text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.2em;
+            text-decoration: none; overflow: hidden; transition: color 0.4s;
+            cursor: none;
+        }
+        .btn::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--text-ink); transform: translateY(100%);
+            transition: transform 0.5s var(--ease-out); z-index: -1;
+        }
+        .btn:hover { color: var(--bg-paper); }
+        .btn:hover::before { transform: translateY(0); }
+
+        .img-box { overflow: hidden; position: relative; width: 100%; height: 100%; }
+        .img-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .parallax-img { width: 100%; height: 130%; object-fit: cover; will-change: transform; }
+
+        /* =================================================================
+           4. SECTIONS
+           ================================================================= */
+        
+        .nav {
+            position: fixed; top: 0; left: 0; width: 100%;
+            padding: 2rem var(--gutter);
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 100; mix-blend-mode: difference; color: white;
+        }
+        .nav-logo, .nav-link { text-decoration: none; color: inherit; text-transform: uppercase; letter-spacing: 0.1em; cursor: none; }
+        .nav-logo { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; }
+        .nav-link { font-size: 0.75rem; }
+
+        /* HERO */
+        .hero {
+            height: 100vh; width: 100%;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; padding: 0 var(--gutter);
+            background: transparent;
+        }
+        .hero-year {
+            font-family: var(--font-display); font-size: 15vw;
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            opacity: 0.04; pointer-events: none;
+        }
+        .hero-float {
+            position: absolute; object-fit: cover; z-index: 2;
+            opacity: 0; filter: grayscale(20%); transition: opacity 1s, filter 0.5s;
+        }
+        .hero-float:hover { filter: grayscale(0%); z-index: 10; }
+
+        /* MANIFESTO (Offset Grid - Fixed the blank issue) */
+        .manifesto {
+            padding: 5rem var(--gutter) 10rem;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+            align-items: center;
+            background: var(--bg-paper);
+        }
+        .manifesto-text { margin-top: 5rem; }
+        /* The second column is pushed down to create editorial look */
+        .manifesto-visuals {
+            display: flex; flex-direction: column; gap: 5rem;
+            margin-top: 15rem; 
+        }
+
+        /* HORIZONTAL SCROLL */
+        .products-section {
+            padding: 10rem 0;
+            background: var(--bg-dark); color: var(--text-light);
+            position: relative;
+        }
+        .hz-track {
+            display: flex; gap: 5vw; padding: 0 var(--gutter);
+            width: max-content;
+        }
+        .hz-item { width: 30vw; min-width: 350px; display: flex; flex-direction: column; gap: 1.5rem; cursor: none; }
+        .hz-img-wrap { height: 60vh; width: 100%; overflow: hidden; }
+        .hz-img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
+        .hz-item:hover .hz-img { transform: scale(1.1); }
+        .hz-meta { display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 1rem; }
+
+        /* WEDDING */
+        .wedding {
+            padding: 15rem var(--gutter);
+            position: relative; background: var(--bg-paper);
+        }
+        .wedding-grid {
+            display: grid; grid-template-columns: 1.5fr 1fr; gap: 5rem; align-items: center;
+        }
+        .wedding-bg {
+            position: absolute; top: 0; right: 0; width: 40%; height: 100%;
+            object-fit: cover; opacity: 0.05; z-index: 0; pointer-events: none;
+        }
+
+        /* FOOTER */
+        .footer {
+            background: var(--text-ink); color: var(--bg-paper);
+            padding: 5rem var(--gutter) 2rem; min-height: 80vh;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .footer-big {
+            font-family: var(--font-display); font-size: 18vw; line-height: 0.8;
+            text-align: center; margin-bottom: 2rem;
+        }
+        .footer-links {
+            display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 2rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em;
+        }
+
+        /* PRELOADER */
+        .preloader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-dark); color: var(--bg-paper); z-index: 20000;
+            display: flex; justify-content: center; align-items: center; flex-direction: column;
+        }
+        .loader-bar { width: 200px; height: 1px; background: rgba(255,255,255,0.2); position: relative; margin-top: 1rem; }
+        .loader-prog { position: absolute; top: 0; left: 0; height: 100%; width: 0; background: #fff; }
+
+        /* UTILS */
+        [data-skew] { transform-origin: center; will-change: transform; }
+        .char { display: inline-block; opacity: 0; transform: translateY(100%); transition: transform 0.8s, opacity 0.8s; }
+        .is-visible .char { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 1024px) {
+            .h-hero { font-size: 15vw; }
+            .manifesto { grid-template-columns: 1fr; gap: 0; }
+            .manifesto-text { margin-top: 0; }
+            .manifesto-visuals { margin-top: 5rem; }
+            .wedding-grid { grid-template-columns: 1fr; }
+            .hz-item { width: 80vw; }
+            .cursor { display: none; }
+            .btn, .nav-logo, .nav-link, .hz-item { cursor: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="noise"></div>
+    <canvas id="smoke-canvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.3;"></canvas>
+    
+    <div class="cursor"></div>
+
+    <div class="preloader">
+        <div class="loader-txt" style="font-family: var(--font-body);">VELORA</div>
+        <div class="loader-bar"><div class="loader-prog"></div></div>
+    </div>
+
+    <nav class="nav">
+        <a href="#" class="nav-logo" data-hover>VELORA</a>
+        <a href="#cart" class="nav-link" data-hover>Cart (0)</a>
+    </nav>
+
+    <div id="viewport">
+        <div class="scroll-content">
+
+            <section class="hero">
+                <div class="hero-year">2026</div>
+                <div style="text-align: center; z-index: 2;">
+                    <h1 class="h-hero split-text">VELORA</h1>
+                    <h2 class="h-sub" style="letter-spacing: 0.5em; margin-top: 2rem;">Atelier of Scent & Ceremony</h2>
+                </div>
+                <!-- https://images.unsplash.com/photo-1528351655744-27cc30462816?q=80&w=2070&auto=format&fit=crop -->
+                <img src="https://images.unsplash.com/photo-1528351655744-27cc30462816?q=80&w=2070&auto=format&fit=crop" class="hero-float" style="top: 20%; left: 10%; width: 220px; height: 300px;" data-parallax="0.2">
+                <!-- https://images.unsplash.com/photo-1612293905607-b003de9e54fb?q=80&w=987&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D -->
+                <img src="https://images.unsplash.com/photo-1612293905607-b003de9e54fb?q=80&w=987&auto=format&fit=crop" class="hero-float" style="bottom: 15%; right: 10%; width: 280px; height: 350px;" data-parallax="-0.2">
+                <!-- https://images.unsplash.com/photo-1489101960932-eb71762e6bc8?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D -->
+                <img src="https://images.unsplash.com/photo-1489101960932-eb71762e6bc8?q=80&w=2070&auto=format&fit=crop" class="hero-float" style="top: 55%; right: 25%; width: 180px; height: 220px;" data-parallax="0.05">
+            </section>
+
+            <section class="manifesto">
+                <div class="manifesto-text">
+                    <span class="h-sub">The Philosophy</span>
+                    <h2 class="h-xl split-text" style="margin: 2rem 0;">A Slow <br><span style="font-style: italic; color: var(--accent-rust);">Burn</span></h2>
+                    <p class="p-lead">
+                        In a world of noise, we craft silence. Velora is a study in patience—hand-poured soy wax, lead-free wicks, and fragrances that evolve like a memory. Each vessel is designed to outlast its flame.
+                    </p>
+                    <br><br>
+                    <a href="#" class="btn" data-hover>The Manifesto</a>
+                </div>
+
+                <div class="manifesto-visuals">
+                    <div class="img-box" style="height: 600px;">
+                        <!-- https://plus.unsplash.com/premium_photo-1681412205355-93299347bc2e?q=80&w=987&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D -->
+                        <img src="https://plus.unsplash.com/premium_photo-1681412205355-93299347bc2e?q=80&w=987&auto=format&fit=crop" class="parallax-img" alt="Candle making">
+                    </div>
+                    <div class="img-box" style="height: 400px; width: 70%; margin-left: auto;">
+                        <!-- https://images.unsplash.com/photo-1570823635306-250abb06d4b3?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D -->
+                        <img src="https://images.unsplash.com/photo-1570823635306-250abb06d4b3?q=80&w=2070&auto=format&fit=crop" class="parallax-img" alt="Sculptural Candle">
+                    </div>
+                </div>
+            </section>
+
+            <section class="products-section">
+                <div style="padding: 0 var(--gutter) 4rem;">
+                    <h2 class="h-xl">Curated Series</h2>
+                </div>
+                
+                <div class="hz-track">
+                    <div class="hz-item" data-hover>
+                        <div class="hz-img-wrap">
+                            <!-- https://images.unsplash.com/photo-1640095889747-2090ee12fa7d?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTF8fGNhbmRsZXxlbnwwfHwwfHx8MA%3D%3D -->
+                            <img src="https://images.unsplash.com/photo-1640095889747-2090ee12fa7d?w=900&auto=format&fit=crop" class="hz-img" alt="Amber Jar">
+                        </div>
+                        <div class="hz-meta">
+                            <span class="h-sub">No. 01 — Ember</span>
+                            <span class="h-sub">$45.00</span>
+                        </div>
+                    </div>
+
+                    <div class="hz-item" data-hover>
+                        <div class="hz-img-wrap">
+                            <img src="https://images.unsplash.com/photo-1603006905003-be475563bc59?q=80&w=1200&auto=format&fit=crop" class="hz-img" alt="Ceramic">
+                        </div>
+                        <div class="hz-meta">
+                            <span class="h-sub">No. 02 — Clay</span>
+                            <span class="h-sub">$55.00</span>
+                        </div>
+                    </div>
+                    <!-- https://images.unsplash.com/photo-1514436598301-27a65f40469f?q=80&w=1007&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D -->
+                    <div class="hz-item" data-hover>
+                        <div class="hz-img-wrap">
+                            <img src="https://images.unsplash.com/photo-1514436598301-27a65f40469f?q=80&w=1007&auto=format&fit=crop" class="hz-img" alt="Form">
+                        </div>
+                        <div class="hz-meta">
+                            <span class="h-sub">No. 03 — Form</span>
+                            <span class="h-sub">$38.00</span>
+                        </div>
+                    </div>
+
+                    <div class="hz-item" data-hover>
+                        <div class="hz-img-wrap">
+                            <img src="https://images.unsplash.com/photo-1549488497-60e067645851?q=80&w=1200&auto=format&fit=crop" class="hz-img" alt="Tapered">
+                        </div>
+                        <div class="hz-meta">
+                            <span class="h-sub">No. 04 — Vigil</span>
+                            <span class="h-sub">Inquire</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="wedding">
+                <img src="https://images.unsplash.com/photo-1617038224538-285606d60a5d?q=80&w=1200&auto=format&fit=crop" class="wedding-bg">
+                
+                <div class="wedding-grid">
+                    <div class="img-box" style="height: 700px;">
+                        <img src="https://images.unsplash.com/photo-1530023367847-a683933f4172?q=80&w=1600&auto=format&fit=crop" class="parallax-img">
+                    </div>
+                    <div>
+                        <span class="h-sub">The Service</span>
+                        <h2 class="h-xl split-text" style="margin: 2rem 0;">Sacred <br> Unions</h2>
+                        <p class="p-lead">
+                            Offer your guests a token of warmth. We specialize in bespoke scent curation, custom monogramming, and luxury packaging for weddings and corporate galas.
+                        </p>
+                        <br><br>
+                        <a href="#" class="btn" data-hover>Start Your Journey</a>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="footer">
+                <div style="display: flex; justify-content: space-between;">
+                    <div>
+                        <h3 class="h-sub">Contact</h3>
+                        <p style="margin-top: 1rem;">hello@velora.com</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <h3 class="h-sub">Atelier</h3>
+                        <p style="margin-top: 1rem;">New Delhi, India</p>
+                    </div>
+                </div>
+
+                <div class="footer-big" data-skew>VELORA</div>
+
+                <div class="footer-links">
+                    <span>&copy; 2026 Velora Atelier</span>
+                    <span>Instagram</span>
+                    <span>Back to Top</span>
+                </div>
+            </footer>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. PRELOADER ---
+            const preloader = document.querySelector('.preloader');
+            const progress = document.querySelector('.loader-prog');
+            let count = 0;
+
+            const loadInt = setInterval(() => {
+                count += Math.floor(Math.random() * 5) + 2;
+                if(count > 100) count = 100;
+                progress.style.width = count + '%';
+
+                if(count === 100) {
+                    clearInterval(loadInt);
+                    // Force a layout check
+                    updateBodyHeight();
+                    setTimeout(() => {
+                        preloader.style.transition = 'transform 1s cubic-bezier(0.7, 0, 0.3, 1)';
+                        preloader.style.transform = 'translateY(-100%)';
+                        revealHero();
+                    }, 500);
+                }
+            }, 30);
+
+            // --- 2. VIRTUAL SCROLL LOGIC ---
+            const content = document.querySelector('.scroll-content');
+            let currentY = 0;
+            let targetY = 0;
+            const ease = 0.08;
+
+            // CRITICAL: ResizeObserver handles height dynamically (fixes the blank space issue)
+            const resizeObserver = new ResizeObserver(entries => {
+                for (let entry of entries) {
+                    document.body.style.height = `${entry.contentRect.height}px`;
+                }
+            });
+            resizeObserver.observe(content);
+
+            function updateBodyHeight() {
+                document.body.style.height = `${content.getBoundingClientRect().height}px`;
+            }
+
+            function render() {
+                targetY = window.scrollY;
+                currentY += (targetY - currentY) * ease;
+                
+                // Move content UP
+                content.style.transform = `translateY(-${currentY}px)`;
+                
+                // Effects
+                const velocity = targetY - currentY;
+                const skewValue = velocity * 0.05;
+                
+                document.querySelectorAll('[data-skew]').forEach(el => {
+                    el.style.transform = `skewY(${skewValue}deg)`;
+                });
+
+                document.querySelectorAll('.parallax-img').forEach(img => {
+                    const rect = img.parentElement.getBoundingClientRect();
+                    // Only calculate if visible (performance)
+                    if(rect.top < window.innerHeight && rect.bottom > 0) {
+                        const speed = 0.1;
+                        const offset = (rect.top - window.innerHeight / 2) * speed;
+                        img.style.transform = `scale(1.2) translateY(${offset}px)`;
+                    }
+                });
+
+                document.querySelectorAll('.hero-float').forEach(img => {
+                    const speed = parseFloat(img.getAttribute('data-parallax'));
+                    img.style.transform = `translateY(${currentY * speed}px)`;
+                });
+
+                requestAnimationFrame(render);
+            }
+            requestAnimationFrame(render);
+
+
+            // --- 3. UTILITIES ---
+            const cursor = document.querySelector('.cursor');
+            window.addEventListener('mousemove', (e) => {
+                cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
+            });
+            document.querySelectorAll('[data-hover]').forEach(el => {
+                el.addEventListener('mouseenter', () => document.body.classList.add('hover-active'));
+                el.addEventListener('mouseleave', () => document.body.classList.remove('hover-active'));
+            });
+
+            // Text Reveal
+            const splitTexts = document.querySelectorAll('.split-text');
+            splitTexts.forEach(text => {
+                const inner = text.innerText;
+                text.innerHTML = inner.split('').map(char => `<span class="char">${char}</span>`).join('');
+            });
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        const chars = entry.target.querySelectorAll('.char');
+                        chars.forEach((c, i) => c.style.transitionDelay = `${i * 0.05}s`);
+                    }
+                });
+            }, { threshold: 0.1 });
+            splitTexts.forEach(t => observer.observe(t));
+
+            function revealHero() {
+                document.querySelector('.h-hero').classList.add('is-visible');
+                const chars = document.querySelectorAll('.h-hero .char');
+                chars.forEach((c, i) => c.style.transitionDelay = `${i * 0.1}s`);
+                setTimeout(() => {
+                    document.querySelectorAll('.hero-float').forEach((img, i) => {
+                        setTimeout(() => img.style.opacity = '1', i * 300);
+                    });
+                }, 800);
+            }
+
+            // Smoke Canvas
+            const canvas = document.getElementById('smoke-canvas');
+            const ctx = canvas.getContext('2d');
+            let w, h;
+            function resizeCanvas() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            const particles = [];
+            for(let i=0; i<30; i++) particles.push({
+                x: Math.random() * w, y: Math.random() * h,
+                vx: (Math.random() - 0.5) * 0.2, vy: (Math.random() - 0.5) * 0.2,
+                radius: Math.random() * 100 + 50, alpha: Math.random() * 0.3
+            });
+
+            function renderSmoke() {
+                ctx.clearRect(0,0,w,h);
+                particles.forEach(p => {
+                    p.x += p.vx; p.y += p.vy;
+                    if(p.x < -100) p.x = w+100; if(p.x > w+100) p.x = -100;
+                    if(p.y < -100) p.y = h+100; if(p.y > h+100) p.y = -100;
+                    
+                    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius);
+                    g.addColorStop(0, `rgba(180, 180, 180, ${p.alpha * 0.1})`);
+                    g.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2); ctx.fill();
+                });
+                requestAnimationFrame(renderSmoke);
+            }
+            renderSmoke();
+        });
+    </script>
+</body>
+</html>
